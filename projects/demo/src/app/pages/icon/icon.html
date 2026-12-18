@@ -47,16 +47,43 @@
         </article>
       </div>
       <div class="icon-hero__actions">
-        <button mat-flat-button color="primary" type="button" (click)="copySnippet()">
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          [disabled]="iconState() !== 'ready'"
+          (click)="copySnippet()"
+        >
           Copiar snippet
         </button>
-        <button mat-stroked-button type="button" (click)="copyIconName()">Copiar nombre</button>
-        <button mat-icon-button matTooltip="Copiar SVG" type="button" (click)="copySvg()">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="iconState() !== 'ready'"
+          (click)="copyIconName()"
+        >
+          Copiar nombre
+        </button>
+        <button
+          mat-icon-button
+          matTooltip="Copiar SVG"
+          type="button"
+          [disabled]="iconState() !== 'ready'"
+          [attr.aria-label]="'Copiar SVG de ' + prefix() + ':' + iconName()"
+          (click)="copySvg()"
+        >
           <mat-icon>
             <ngx-icon collection="material-symbols" icon="content-copy" />
           </mat-icon>
         </button>
-        <button mat-icon-button matTooltip="Descargar SVG" type="button" (click)="downloadSvg()">
+        <button
+          mat-icon-button
+          matTooltip="Descargar SVG"
+          type="button"
+          [disabled]="iconState() !== 'ready'"
+          [attr.aria-label]="'Descargar SVG de ' + prefix() + ':' + iconName()"
+          (click)="downloadSvg()"
+        >
           <mat-icon>
             <ngx-icon collection="material-symbols" icon="download" />
           </mat-icon>
@@ -65,6 +92,24 @@
     </div>
   </header>
 
+  @if (iconState() === 'loading') {
+    <section class="icon-state" aria-live="polite">
+      <mat-progress-spinner diameter="56" mode="indeterminate" />
+      <p>Cargando icono...</p>
+    </section>
+  } @else if (iconState() === 'not-found') {
+    <section class="icon-state icon-state--error" aria-live="assertive">
+      <p>No encontramos el icono {{ prefix() }}:{{ iconName() }}.</p>
+      <button mat-stroked-button type="button" (click)="goBack()">Volver a la colección</button>
+    </section>
+  } @else if (iconState() === 'error') {
+    <section class="icon-state icon-state--error" aria-live="assertive">
+      <p>No se pudo cargar el icono. Comprueba tu conexión e inténtalo de nuevo.</p>
+      <button mat-flat-button color="accent" type="button" (click)="reload()">Reintentar</button>
+    </section>
+  }
+
+  @if (iconState() === 'ready') {
   <section class="icon-workbench">
     <article class="panel icon-preview" [class.icon-preview--grid]="showGrid()">
       <header class="panel__header">
@@ -80,18 +125,7 @@
         </button>
       </header>
 
-      <div class="icon-preview__canvas" [style.background-color]="`invert(${color()})`">
-        <button
-          mat-icon-button
-          class="icon-preview__copy-btn"
-          type="button"
-          (click)="copySnippet()"
-          matTooltip="Copiar snippet con opciones actuales"
-        >
-          <mat-icon>
-            <ngx-icon collection="material-symbols" icon="content-copy" />
-          </mat-icon>
-        </button>
+      <div class="icon-preview__canvas">
         <ngx-icon
           #iconEl
           class="icon-preview__icon"
@@ -130,7 +164,7 @@
         </div>
         <div class="control__surface">
           <mat-slider min="48" max="320" step="8" [disabled]="!enableSize()">
-            <input matSliderThumb [(ngModel)]="size" />
+            <input matSliderThumb aria-label="Tamaño del icono en píxeles" [(ngModel)]="size" />
           </mat-slider>
           <small class="control__hint">Arrastra para definir un tamaño fijo.</small>
         </div>
@@ -195,9 +229,10 @@
         </div>
         <div class="control__surface">
           <div class="color-field" [class.color-field--disabled]="!enableColor()">
-            <label>Color</label>
+            <label for="icon-color-input">Color</label>
             <div class="color-field__input">
               <input
+                id="icon-color-input"
                 type="color"
                 [value]="color()"
                 [(ngModel)]="color"
@@ -372,4 +407,5 @@
       </div>
     </article>
   </section>
+  }
 </section>

@@ -1,19 +1,22 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { ThemeService } from '../services/theme.service';
 import { NgxIcon } from 'ngx-icons-extra';
 
 @Component({
   selector: 'app-theme-toggle',
-  imports: [MatButtonModule, MatIconModule, NgxIcon],
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule, NgxIcon],
   template: `
     <button
-      mat-fab
+      mat-icon-button
+      type="button"
       class="theme-toggle-btn"
       (click)="themeService.toggleTheme()"
+      [attr.aria-label]="themeService.isDarkMode() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
       matTooltip="Cambiar tema"
-      matTooltipPosition="left"
+      matTooltipPosition="below"
     >
       <mat-icon>
         @if (themeService.isDarkMode()) {
@@ -27,29 +30,15 @@ import { NgxIcon } from 'ngx-icons-extra';
   styles: [
     `
       .theme-toggle-btn {
-        position: fixed;
-        bottom: 2rem;
-        right: 2rem;
-        z-index: 1000;
-        border: 1px solid color-mix(in srgb, var(--mat-sys-outline-variant) 40%, transparent);
-        box-shadow: 0 4px 12px color-mix(in srgb, var(--mat-sys-primary) 10%, transparent);
-        transition: all 0.3s ease;
+        transition: transform 0.2s ease;
       }
 
       .theme-toggle-btn:hover {
-        transform: scale(1.05);
-        box-shadow: 0 6px 20px color-mix(in srgb, var(--mat-sys-primary) 20%, transparent);
+        transform: scale(1.06);
       }
 
       .theme-toggle-btn:active {
         transform: scale(0.95);
-      }
-
-      @media (max-width: 768px) {
-        .theme-toggle-btn {
-          bottom: 1rem;
-          right: 1rem;
-        }
       }
     `,
   ],

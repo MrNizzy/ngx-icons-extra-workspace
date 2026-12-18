@@ -9,7 +9,8 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgxIcon } from 'ngx-icons-extra';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatCardModule } from '@angular/material/card';
@@ -21,6 +22,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { CollectionDialog } from './collection-dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
+import { isCommercialAllowed, requiresAttribution } from './services/license-utils';
 
 interface CollectionDetails {
   name: string;
@@ -79,6 +81,7 @@ interface CategoryOption {
     MatButtonModule,
     MatIconModule,
     MatSelectModule,
+    RouterLink,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -87,6 +90,7 @@ interface CategoryOption {
 export class App implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly title = inject(Title);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -175,7 +179,7 @@ export class App implements OnInit {
         return;
       }
 
-      const allowsCommercial = this.isCommercialAllowed(details);
+      const allowsCommercial = isCommercialAllowed(details);
       const matchesCommercial =
         commercialFilter === 'all' ||
         (commercialFilter === 'allowed' && allowsCommercial) ||
@@ -184,7 +188,7 @@ export class App implements OnInit {
         return;
       }
 
-      const requiresAttr = this.requiresAttribution(details);
+      const requiresAttr = requiresAttribution(details);
       const matchesAttribution =
         attributionFilter === 'all' ||
         (attributionFilter === 'required' && requiresAttr) ||
@@ -211,7 +215,12 @@ export class App implements OnInit {
       .sort((a, b) => a.category.localeCompare(b.category));
   });
 
+  readonly visibleCollectionsCount = computed(() =>
+    this.groupedCollections().reduce((total, group) => total + group.items.length, 0),
+  );
+
   ngOnInit(): void {
+    this.title.setTitle('NGX-ICON · Explorador de colecciones');
     this.loadCollections();
   }
 
@@ -236,6 +245,14 @@ export class App implements OnInit {
   }
 
   protected clearCategories(): void {
+    this.selectedCategories.set([]);
+  }
+
+  protected clearFilters(): void {
+    this.search.set('');
+    this.paletteFilter.set('all');
+    this.commercialUseFilter.set('all');
+    this.attributionFilter.set('all');
     this.selectedCategories.set([]);
   }
 
@@ -273,27 +290,5 @@ export class App implements OnInit {
         this.loading.set(false);
       },
     });
-  }
-
-  private isCommercialAllowed(details: CollectionDetails): boolean {
-    const text = this.getLicenseText(details);
-    if (!text) {
-      return true;
-    }
-    return !text.includes('nc');
-  }
-
-  private requiresAttribution(details: CollectionDetails): boolean {
-    const text = this.getLicenseText(details);
-    if (!text) {
-      return false;
-    }
-    return text.includes('cc-by') || text.includes('by-sa') || text.includes('attribution');
-  }
-
-  private getLicenseText(details: CollectionDetails): string {
-    const title = details.license?.title ?? '';
-    const spdx = details.license?.spdx ?? '';
-    return `${title} ${spdx}`.toLowerCase();
   }
 }

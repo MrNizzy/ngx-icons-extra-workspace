@@ -9,13 +9,14 @@
   gap: 1.5rem;
   padding: clamp(1rem, 2vw, 2.25rem);
   width: 95%;
+  max-width: 1440px;
   margin: 0 auto;
   color: var(--mat-sys-on-surface);
 }
 
 .icon-hero {
   border-radius: 2.25rem;
-  padding: clamp(1.25rem, 4vw, 3rem);
+  padding: clamp(1.25rem, 3vw, 2.25rem);
   background: linear-gradient(
       135deg,
       color-mix(in srgb, var(--mat-sys-primary-container) 80%, transparent) 0%,
@@ -113,12 +114,31 @@
 
 .icon-workbench {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+  grid-template-columns: 1fr;
   gap: 1.5rem;
 }
 
 .icon-preview {
   flex: 1;
+}
+
+/* Sticky solo cuando hay dos columnas reales: en una sola columna el preview
+   fijo se superpone a los controles que se están leyendo. */
+@media (min-width: 1024px) {
+  .icon-workbench {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .icon-preview {
+    position: sticky;
+    top: 80px;
+    align-self: start;
+  }
+
+  .icon-preview__canvas {
+    min-height: 220px;
+    max-height: calc(100vh - 330px);
+  }
 }
 
 .panel {
@@ -497,6 +517,21 @@
 .badge--outline {
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--mat-sys-primary) 40%, transparent);
+}
+
+.icon-state {
+  display: grid;
+  place-items: center;
+  gap: 1rem;
+  padding: 3rem 1rem;
+  background: var(--mat-sys-surface-container);
+  border: 1px dashed var(--mat-sys-outline-variant);
+  border-radius: 1rem;
+  text-align: center;
+}
+
+.icon-state--error {
+  color: var(--mat-sys-error);
 }
 
 @media (max-width: 640px) {

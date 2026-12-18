@@ -1,7 +1,10 @@
 import { ActivatedRoute, Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { Title } from '@angular/platform-browser';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   OnInit,
   ViewChild,
@@ -9,12 +12,15 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSliderModule } from '@angular/material/slider';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { IconRequestOptions, NgxIcon } from 'ngx-icons-extra';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { ClipboardService } from '../../services/clipboard.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -34,6 +40,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
     ReactiveFormsModule,
     MatSelectModule,
     MatSlideToggleModule,
+    MatProgressSpinnerModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -41,10 +48,15 @@ export class IconPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly clipboard = inject(ClipboardService);
+  private readonly http = inject(HttpClient);
+  private readonly title = inject(Title);
+  private readonly destroyRef = inject(DestroyRef);
   @ViewChild('iconEl', { read: ElementRef }) private iconEl?: ElementRef<HTMLElement>;
 
   readonly prefix = signal('');
   readonly iconName = signal('');
+  readonly iconState = signal<'loading' | 'ready' | 'not-found' | 'error'>('loading');
   readonly size = signal(140);
   readonly color = signal('#1f1f1f');
   readonly background = signal('#ffffff');
@@ -99,7 +111,7 @@ export class IconPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe((params) => {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const prefix = params.get('id');
       const icon = params.get('icon');
       if (!prefix || !icon) {
@@ -107,7 +119,35 @@ export class IconPage implements OnInit {
       }
       this.prefix.set(prefix);
       this.iconName.set(icon);
+      this.title.setTitle(`${prefix}:${icon} · NGX-ICON`);
+      this.iconState.set('loading');
+      this.validateIcon(prefix, icon);
     });
+  }
+
+  protected reload(): void {
+    const prefix = this.prefix();
+    const icon = this.iconName();
+    if (prefix && icon) {
+      this.iconState.set('loading');
+      this.validateIcon(prefix, icon);
+    }
+  }
+
+  private validateIcon(prefix: string, icon: string): void {
+    this.http
+      .get<{ uncategorized?: string[]; categories?: Record<string, string[]> }>(
+        `https://api.iconify.design/collection?prefix=${prefix}`,
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          const categorized = Object.values(res.categories ?? {}).flat();
+          const exists = [...(res.uncategorized ?? []), ...categorized].includes(icon);
+          this.iconState.set(exists ? 'ready' : 'not-found');
+        },
+        error: () => this.iconState.set('error'),
+      });
   }
 
   protected goBack(): void {
@@ -119,16 +159,20 @@ export class IconPage implements OnInit {
     }
   }
 
-  protected copySnippet(): void {
-    navigator.clipboard.writeText(this.snippet());
-    this.snackBar.open('Snippet copiado al portapapeles ✨', 'Cerrar', {
-      duration: 5000,
-      horizontalPosition: 'center',
-      verticalPosition: 'bottom',
-    });
+  protected async copySnippet(): Promise<void> {
+    const copied = await this.clipboard.copy(this.snippet());
+    this.snackBar.open(
+      copied ? 'Snippet copiado al portapapeles ✨' : 'No se pudo copiar el snippet. Cópialo manualmente.',
+      'Cerrar',
+      {
+        duration: 5000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom',
+      },
+    );
   }
 
-  protected copySvg(): void {
+  protected async copySvg(): Promise<void> {
     const svg = this.getCurrentSvgMarkup();
     if (!svg) {
       this.snackBar.open('El icono aún no está disponible para copiar.', 'Cerrar', {
@@ -136,12 +180,11 @@ export class IconPage implements OnInit {
       });
       return;
     }
-    navigator.clipboard.writeText(svg).then(() => {
-      this.snackBar.open('SVG copiado al portapapeles', 'Cerrar', {
-        duration: 4000,
-        horizontalPosition: 'center',
-        verticalPosition: 'bottom',
-      });
+    const copied = await this.clipboard.copy(svg);
+    this.snackBar.open(copied ? 'SVG copiado al portapapeles' : 'No se pudo copiar el SVG.', 'Cerrar', {
+      duration: 4000,
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
     });
   }
 
@@ -162,10 +205,10 @@ export class IconPage implements OnInit {
     URL.revokeObjectURL(url);
   }
 
-  protected copyIconName(): void {
+  protected async copyIconName(): Promise<void> {
     const fullName = `${this.prefix()}:${this.iconName()}`;
-    navigator.clipboard.writeText(fullName);
-    this.snackBar.open('Nombre del icono copiado', 'Cerrar', {
+    const copied = await this.clipboard.copy(fullName);
+    this.snackBar.open(copied ? 'Nombre del icono copiado' : 'No se pudo copiar el nombre.', 'Cerrar', {
       duration: 3000,
     });
   }

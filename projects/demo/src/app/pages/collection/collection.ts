@@ -1,4 +1,5 @@
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,6 +21,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { NgxIcon } from 'ngx-icons-extra';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { ClipboardService } from '../../services/clipboard.service';
 
 interface IconifyInfo {
   name?: string;
@@ -87,6 +89,7 @@ const ICONS_PER_CHUNK = 80;
     MatSnackBarModule,
     NgxIcon,
     MatTooltipModule,
+    RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -96,6 +99,8 @@ export class Collection implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly clipboard = inject(ClipboardService);
+  private readonly title = inject(Title);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -159,6 +164,7 @@ export class Collection implements OnInit {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = params.get('id');
       if (id) {
+        this.title.setTitle(`${id} · NGX-ICON`);
         this.loadCollection(id);
       }
     });
@@ -179,25 +185,29 @@ export class Collection implements OnInit {
     this.search.set(value);
   }
 
-  protected selectCategory(category: string): void {
-    this.selectedCategory.set(category);
+  protected selectCategory(category: unknown): void {
+    this.selectedCategory.set(typeof category === 'string' && category ? category : 'all');
   }
 
-  protected copy(icon: string, event?: Event): void {
+  protected clearFilters(): void {
+    this.search.set('');
+    this.selectedCategory.set('all');
+  }
+
+  protected async copy(icon: string, event?: Event): Promise<void> {
     event?.stopPropagation();
     const prefix = this.currentId();
     const snippet = `<ngx-icon collection="${prefix}" icon="${icon}" />`;
-    navigator.clipboard.writeText(snippet);
-    this.snackBar.open('Snippet copiado al portapapeles ✨', 'Cerrar', {
-      duration: 5000,
-      horizontalPosition: 'center',
-      verticalPosition: 'bottom',
-    });
-  }
-
-  protected goToIcon(icon: string): void {
-    const prefix = this.currentId();
-    this.router.navigate(['collections', prefix, icon]);
+    const copied = await this.clipboard.copy(snippet);
+    this.snackBar.open(
+      copied ? 'Snippet copiado al portapapeles ✨' : 'No se pudo copiar. Copia el nombre del icono manualmente.',
+      'Cerrar',
+      {
+        duration: 5000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom',
+      },
+    );
   }
 
   protected chunkTrack(chunk: string[]): string {
@@ -219,8 +229,10 @@ export class Collection implements OnInit {
         next: (res) => {
           const icons = this.buildIcons(res);
           this.icons.set(icons);
-          this.info.set(this.buildMeta(res, icons.length));
+          const meta = this.buildMeta(res, icons.length);
+          this.info.set(meta);
           this.categoryTitles.set(res.categoryTitles ?? {});
+          this.title.setTitle(`${meta.title} (${meta.prefix}) · NGX-ICON`);
           this.loading.set(false);
         },
         error: () => {

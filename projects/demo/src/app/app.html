@@ -1,13 +1,14 @@
 <main class="app-shell">
-  <div class="hero__text">
-    <p class="hero__eyebrow">Iconify + Angular</p>
-    <h1 class="hero__title">NGX-ICON</h1>
-    <p class="hero__subtitle">
-      Iconos listos para tus interfaces con Angular + Iconify. Hecho con ❤️ por
-      <a href="https://github.com/mrnizzy" target="_blank">MrNizzy</a>
-    </p>
-  </div>
-  <div class="hero__actions">
+  <section class="home-hero">
+    <div class="hero__text">
+      <p class="hero__eyebrow">Iconify + Angular</p>
+      <h1 class="hero__title">Explora iconos para tus interfaces</h1>
+      <p class="hero__subtitle">
+        Busca entre cientos de colecciones y copia el snippet listo para usar. Hecho con ❤️ por
+        <a href="https://github.com/mrnizzy" target="_blank" rel="noopener noreferrer">MrNizzy</a>
+      </p>
+    </div>
+    <div class="hero__actions">
     <button
       mat-stroked-button
       color="accent"
@@ -21,10 +22,11 @@
         <ngx-icon collection="material-symbols" icon="refresh" />
       </mat-icon>
     </button>
-  </div>
+    </div>
+  </section>
 
-  <section class="flex flex-wrap gap-2 items-center mb-6 w-full">
-    <mat-form-field class="w-full max-w-xl" appearance="outline">
+  <section class="home-filters" aria-label="Filtros de colecciones">
+    <mat-form-field class="home-filters__search" appearance="outline">
       <mat-label>Buscar colecciones</mat-label>
       <input
         matInput
@@ -62,7 +64,7 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Uso comercial</mat-label>
+      <mat-label>Uso comercial (aprox.)</mat-label>
       <mat-select
         [value]="commercialUseFilter()"
         (selectionChange)="setCommercialUse($event.value)"
@@ -74,7 +76,7 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Atribución</mat-label>
+      <mat-label>Atribución (aprox.)</mat-label>
       <mat-select [value]="attributionFilter()" (selectionChange)="setAttribution($event.value)">
         @for (option of attributionOptions; track option.value) {
           <mat-option [value]="option.value">{{ option.label }}</mat-option>
@@ -94,6 +96,12 @@
         }
       </mat-select>
     </mat-form-field>
+
+    @if (!loading() && !error()) {
+      <p class="results-count" aria-live="polite">
+        {{ visibleCollectionsCount() }} colecciones
+      </p>
+    }
   </section>
 
   @if (loading()) {
@@ -113,73 +121,63 @@
       @if (!groupedCollections().length) {
         <div class="state state--empty">
           <p>No encontramos colecciones con ese criterio.</p>
+          <button mat-stroked-button color="accent" type="button" (click)="clearFilters()">
+            Limpiar filtros
+          </button>
         </div>
       } @else {
-        <section class="group w-full overflow-hidden space-y-4">
+        <section class="home-groups">
           @for (group of groupedCollections(); track group.category) {
             @defer (on viewport) {
-              <header class="flex justify-between items-center">
-                <h2 class="text-2xl font-bold">{{ group.category }}</h2>
-                <span class="text-sm text-gray-500">{{ group.items.length }} colecciones</span>
-              </header>
-              <div class="flex flex-nowrap gap-4 overflow-x-auto p-4">
-                @for (item of group.items; track item.id) {
-                  @defer (on viewport) {
-                    <article
-                      class="flex flex-col gap-2 p-4 shadow-md border border-gray-400/10 rounded-lg min-w-98 cursor-pointer"
-                      role="button"
-                      tabindex="0"
-                      (click)="viewCollection(item)"
-                      (keydown.enter)="viewCollection(item)"
-                      [attr.aria-label]="'Ver colección ' + item.details.name"
-                    >
-                      <h3 class="text-lg truncate">{{ item.details.name }}</h3>
-                      <p class="text-xs text-gray-500">
-                        {{ item.details.total }} íconos • v{{ item.details.version }}
-                      </p>
-                      <p class="text-xs text-gray-500">
-                        {{ item.details.license.title }} · {{ item.details.author.name }}
-                      </p>
-                      <div class="flex flex-wrap gap-2">
-                        @for (sample of item.samples; track sample; let i = $index) {
-                          @if (i < 4) {
-                            <button
-                              class="p-1 border border-gray-200 rounded-lg"
-                              matIconButton
-                              type="button"
-                            >
-                              <ngx-icon
-                                [collection]="item.id"
-                                [icon]="sample"
-                                width="24"
-                                height="24"
-                              />
-                            </button>
+              <section class="icon-group" aria-labelledby="group-{{ group.category }}">
+                <header class="icon-group__header">
+                  <h2 id="group-{{ group.category }}">{{ group.category }}</h2>
+                  <span>{{ group.items.length }} colecciones</span>
+                </header>
+                <div class="icon-group__grid">
+                  @for (item of group.items; track item.id) {
+                    @defer (on viewport) {
+                      <a
+                        [routerLink]="['/collections', item.id]"
+                        [attr.aria-label]="'Ver colección ' + item.details.name"
+                        class="pack-card"
+                      >
+                        <div class="pack-card__head">
+                          <h3>{{ item.details.name }}</h3>
+                          <p>{{ item.details.total }} íconos · v{{ item.details.version }}</p>
+                        </div>
+                        <div class="pack-card__samples" aria-hidden="true">
+                          @for (sample of item.samples; track sample; let i = $index) {
+                            @if (i < 4) {
+                              <span class="pack-card__sample">
+                                <ngx-icon
+                                  [collection]="item.id"
+                                  [icon]="sample"
+                                  width="22"
+                                  height="22"
+                                />
+                              </span>
+                            }
                           }
-                        }
+                        </div>
+                        <p class="pack-card__license">
+                          {{ item.details.license.title }} · {{ item.details.author.name }}
+                        </p>
+                      </a>
+                    } @placeholder {
+                      <div class="pack-card pack-card--skeleton" aria-hidden="true">
+                        <div class="skeleton skeleton-title"></div>
+                        <div class="skeleton skeleton-meta"></div>
+                        <div class="skeleton-chip-row">
+                          <div class="skeleton skeleton-chip"></div>
+                          <div class="skeleton skeleton-chip"></div>
+                          <div class="skeleton skeleton-chip"></div>
+                        </div>
                       </div>
-                    </article>
-                  } @placeholder {
-                    <div
-                      class="flex flex-col gap-2 p-4 shadow-md rounded-lg min-w-98 cursor-pointer"
-                      role="button"
-                      tabindex="0"
-                      (click)="viewCollection(item)"
-                      (keydown.enter)="viewCollection(item)"
-                      [attr.aria-label]="'Ver colección ' + item.details.name"
-                    >
-                      <div class="skeleton skeleton-title"></div>
-                      <div class="skeleton skeleton-meta"></div>
-                      <div class="skeleton skeleton-license"></div>
-                      <div class="flex flex-wrap gap-2">
-                        <div class="skeleton skeleton-chip"></div>
-                        <div class="skeleton skeleton-chip"></div>
-                        <div class="skeleton skeleton-chip"></div>
-                      </div>
-                    </div>
+                    }
                   }
-                }
-              </div>
+                </div>
+              </section>
             } @placeholder {
               <section class="group group--skeleton" aria-hidden="true">
                 <header class="group__header">

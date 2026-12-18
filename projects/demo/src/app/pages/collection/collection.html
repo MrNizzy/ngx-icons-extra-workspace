@@ -86,28 +86,22 @@
     </mat-form-field>
 
     <div class="collection-filters__chips">
-      <p>Categorías</p>
-      <mat-chip-set role="listbox" class="chip-set">
-        <mat-chip-option
-          [selected]="selectedCategory() === 'all'"
-          (click)="selectCategory('all')"
-          [disableRipple]="true"
-          [selectable]="false"
-        >
-          Todas
-        </mat-chip-option>
+      <p id="collection-categories-label">Categorías</p>
+      <mat-chip-listbox
+        class="chip-set"
+        aria-labelledby="collection-categories-label"
+        [value]="selectedCategory()"
+        (change)="selectCategory($event.value)"
+      >
+        <mat-chip-option value="all">Todas</mat-chip-option>
         @for (category of categoryOptions(); track category.value) {
-        <mat-chip-option
-          [selected]="selectedCategory() === category.value"
-          (click)="selectCategory(category.value)"
-          [disableRipple]="true"
-          [selectable]="false"
-        >
+        <mat-chip-option [value]="category.value">
           {{ category.label || category.value }}
-          <span class="chip__badge">{{ category.count }}</span>
+          <span class="chip__badge" aria-hidden="true">{{ category.count }}</span>
+          <span class="visually-hidden">, {{ category.count }} iconos</span>
         </mat-chip-option>
         }
-      </mat-chip-set>
+      </mat-chip-listbox>
     </div>
   </section>
   } @if (loading()) {
@@ -125,6 +119,9 @@
     @if (!sections().length) {
     <div class="collection-page__state collection-page__state--empty">
       <p>No encontramos íconos con esos filtros.</p>
+      <button mat-stroked-button color="accent" type="button" (click)="clearFilters()">
+        Limpiar filtros
+      </button>
     </div>
     } @else { @for (section of sections(); track section.category) {
     <article class="icon-section">
@@ -140,35 +137,35 @@
         @for (chunk of section.chunks; track chunkTrack(chunk)) { @defer (on viewport) {
         <div class="icons-grid">
           @for (icon of chunk; track icon) {
-          <article
-            class="icon-card"
-            role="button"
-            tabindex="0"
-            (click)="goToIcon(icon)"
-            (keydown.enter)="goToIcon(icon)"
-          >
+          <article class="icon-card">
+            <a
+              [routerLink]="['/collections', currentId(), icon]"
+              class="icon-card__link"
+              [attr.aria-label]="'Ver icono ' + currentId() + ':' + icon"
+            >
+              <div class="icon-card__preview" aria-hidden="true">
+                <ngx-icon
+                  [collection]="currentId()"
+                  [icon]="icon"
+                  width="36"
+                  height="36"
+                  class="icon-card__icon"
+                />
+              </div>
+              <span class="icon-card__name">{{ icon }}</span>
+            </a>
             <button
               matIconButton
               type="button"
               class="icon-card__copy"
               (click)="copy(icon, $event)"
-              aria-label="Copiar HTML"
+              [attr.aria-label]="'Copiar snippet de ' + currentId() + ':' + icon"
               matTooltip="Copiar snippet"
             >
               <mat-icon>
                 <ngx-icon collection="material-symbols" icon="content-copy" />
               </mat-icon>
             </button>
-            <div class="icon-card__preview">
-              <ngx-icon
-                [collection]="currentId()"
-                [icon]="icon"
-                width="36"
-                height="36"
-                class="icon-card__icon"
-              />
-            </div>
-            <span class="icon-card__name">{{ icon }}</span>
           </article>
           }
         </div>
