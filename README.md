@@ -2,37 +2,37 @@
 
 [![npm version](https://badge.fury.io/js/ngx-icons-extra.svg)](https://badge.fury.io/js/ngx-icons-extra)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Angular](https://img.shields.io/badge/Angular-21+-red.svg)](https://angular.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org)
+[![Angular](https://img.shields.io/badge/Angular-22+-red.svg)](https://angular.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.x-blue.svg)](https://www.typescriptlang.org)
 [![Bundle Size](https://img.shields.io/bundlephobia/minzip/ngx-icons-extra)](https://bundlephobia.com/package/ngx-icons-extra)
 [![Downloads](https://img.shields.io/npm/dm/ngx-icons-extra.svg)](https://www.npmjs.com/package/ngx-icons-extra)
 [![Demo](https://img.shields.io/badge/demo-online-brightgreen.svg)](https://ngx-icons-extra-workspace.pages.dev)
 
-Una librería Angular para mostrar íconos de Iconify con rendimiento optimizado y experiencia de desarrollo moderna.
+An Angular library for displaying Iconify icons with optimized performance and a modern developer experience.
 
-## 🚀 Características
+## 🚀 Features
 
-- **Rendimiento optimizado** con `OnPush` change detection
-- **API moderna** usando signals de Angular
-- **Standalone components** - compatible con Angular 22+
-- **Más de 100,000 íconos** de todas las colecciones de Iconify
-- **Personalización completa** con tamaño, color, rotación y flip
-- **TypeScript completo** con tipado estricto
-- **Bundle optimizado** con tree-shaking
+- **Optimized performance** with `OnPush` change detection
+- **Modern API** using Angular signals
+- **Standalone components** - compatible with Angular 22+
+- **More than 100,000 icons** from all Iconify collections
+- **Full customization** with size, color, rotation, and flip
+- **Complete TypeScript support** with strict typing
+- **Optimized bundle** with tree-shaking
 
-## 📦 Instalación
+## 📦 Installation
 
 ```bash
 npm install ngx-icons-extra
-# o con pnpm
+# or with pnpm
 pnpm add ngx-icons-extra
 ```
 
-## 🛠️ Configuración
+## 🛠️ Setup
 
-### 1. Configurar HttpClient
+### 1. Configure HttpClient
 
-El servicio `IconifyService` necesita `HttpClient` para obtener los íconos de la API de Iconify. En tu `app.config.ts`:
+`IconifyService` needs `HttpClient` to fetch icons from the Iconify API. In your `app.config.ts`:
 
 ```typescript
 import { provideHttpClient, withFetch } from '@angular/common/http';
@@ -40,12 +40,12 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideHttpClient(withFetch()),
-    // ... otros providers
+    // ... other providers
   ],
 };
 ```
 
-### 2. Usar el componente
+### 2. Use the component
 
 ```typescript
 import { NgxIcon } from 'ngx-icons-extra';
@@ -60,30 +60,30 @@ import { Component } from '@angular/core';
 export class ExampleComponent {}
 ```
 
-## 📖 Uso Básico
+## 📖 Basic Usage
 
-### Sintaxis básica
+### Basic syntax
 
 ```html
-<!-- Icono simple -->
+<!-- Simple icon -->
 <ngx-icon collection="mdi" icon="home" />
 
-<!-- Con tamaño personalizado -->
+<!-- With custom size -->
 <ngx-icon collection="mdi" icon="home" width="24" height="24" />
 
-<!-- Con color -->
+<!-- With color -->
 <ngx-icon collection="mdi" icon="home" color="#ff6b6b" />
 
-<!-- Con rotación -->
+<!-- With rotation -->
 <ngx-icon collection="mdi" icon="home" rotate="90deg" />
 
-<!-- Con flip -->
+<!-- With flip -->
 <ngx-icon collection="mdi" icon="home" flip="horizontal" />
 ```
 
-### Colecciones populares
+### Popular collections
 
-| Colección             | Prefijo     | Ejemplo                                           |
+| Collection            | Prefix      | Example                                           |
 | --------------------- | ----------- | ------------------------------------------------- |
 | Material Design Icons | `mdi`       | `<ngx-icon collection="mdi" icon="home" />`       |
 | Font Awesome          | `fa`        | `<ngx-icon collection="fa" icon="home" />`        |
@@ -91,30 +91,30 @@ export class ExampleComponent {}
 | Tabler Icons          | `tabler`    | `<ngx-icon collection="tabler" icon="home" />`    |
 | Lucide                | `lucide`    | `<ngx-icon collection="lucide" icon="home" />`    |
 
-## 🎨 Personalización Avanzada
+## 🎨 Advanced Customization
 
-### Props disponibles
+### Available props
 
-| Prop         | Tipo                 | Descripción             | Ejemplo                       |
-| ------------ | -------------------- | ----------------------- | ----------------------------- |
-| `collection` | `string` (requerido) | Prefijo de la colección | `"mdi"`                       |
-| `icon`       | `string` (requerido) | Nombre del ícono        | `"home"`                      |
-| `width`      | `string \| number`   | Ancho del ícono         | `"24"` o `24`                 |
-| `height`     | `string \| number`   | Alto del ícono          | `"24"` o `24`                 |
-| `color`      | `string`             | Color del ícono         | `"#ff6b6b"`                   |
-| `rotate`     | `string`             | Rotación                | `"90deg"`                     |
-| `flip`       | `string`             | Volteo                  | `"horizontal"` o `"vertical"` |
+| Prop         | Type                | Description              | Example                        |
+| ------------ | ------------------- | ------------------------ | ------------------------------ |
+| `collection` | `string` (required) | Collection prefix        | `"mdi"`                        |
+| `icon`       | `string` (required) | Icon name                | `"home"`                       |
+| `width`      | `string \| number`  | Icon width               | `"24"` or `24`                 |
+| `height`     | `string \| number`  | Icon height              | `"24"` or `24`                 |
+| `color`      | `string`            | Icon color               | `"#ff6b6b"`                    |
+| `rotate`     | `string`            | Rotation                 | `"90deg"`                      |
+| `flip`       | `string`            | Flip                     | `"horizontal"` or `"vertical"` |
 
-### Ejemplos prácticos
+### Practical examples
 
 ```html
-<!-- Botón con ícono -->
+<!-- Icon button -->
 <button mat-button>
   <ngx-icon collection="mdi" icon="download" width="20" height="20" />
-  Descargar
+  Download
 </button>
 
-<!-- Icono animado con hover -->
+<!-- Animated icon on hover -->
 <ngx-icon
   collection="mdi"
   icon="heart"
@@ -125,13 +125,13 @@ export class ExampleComponent {}
   [rotate]="rotate"
 />
 
-<!-- Icono responsive -->
+<!-- Responsive icon -->
 <ngx-icon collection="heroicons" icon="user" width="100%" height="100%" />
 ```
 
-## 🔧 Configuración del Servicio
+## 🔧 Service Configuration
 
-Para configuración avanzada, puedes inyectar el `IconifyService`:
+For advanced configuration, you can inject `IconifyService`:
 
 ```typescript
 import { IconifyService } from 'ngx-icons-extra';
@@ -160,22 +160,22 @@ export class ExampleComponent {
 }
 ```
 
-## 🎯 Mejores Prácticas
+## 🎯 Best Practices
 
-### 1. Usa tamaños consistentes
+### 1. Use consistent sizes
 
 ```html
-<!-- ✅ Bueno - usa unidades consistentes -->
+<!-- ✅ Good - uses consistent units -->
 <ngx-icon collection="mdi" icon="home" width="24" height="24" />
 
-<!-- ❌ Evita - mezcla unidades -->
+<!-- ❌ Avoid - mixes units -->
 <ngx-icon collection="mdi" icon="home" width="24px" height="2rem" />
 ```
 
-### 2. Aprovecha el responsive
+### 2. Take advantage of responsive sizing
 
 ```html
-<!-- ✅ Bueno - responsive con CSS -->
+<!-- ✅ Good - responsive with CSS -->
 <div class="icon-container">
   <ngx-icon collection="mdi" icon="home" width="100%" height="100%" />
 </div>
@@ -188,83 +188,83 @@ export class ExampleComponent {
 </style>
 ```
 
-### 3. Prefiere colecciones ligeras
+### 3. Prefer lightweight collections
 
 ```html
-<!-- ✅ Bueno - colección específica -->
+<!-- ✅ Good - specific collection -->
 <ngx-icon collection="mdi" icon="home" />
 
-<!-- ❌ Evita - colecciones muy grandes si no es necesario -->
+<!-- ❌ Avoid - very large collections when not needed -->
 <ngx-icon collection="icon-park" icon="home" />
 ```
 
 ## 🌐 Demo
 
-Puedes ver una demostración interactiva de la librería en:
+You can see an interactive demo of the library at:
 
-- **Demo online**: [https://ngx-icons-extra-workspace.pages.dev/](https://ngx-icons-extra-workspace.pages.dev/)
-- **Demo local**: Ejecuta `ng serve` y navega a `http://localhost:4200`
-- **Explorador de íconos**: Navega a `/collections/{prefix}` para explorar cualquier colección
+- **Online demo**: [https://ngx-icons-extra-workspace.pages.dev/](https://ngx-icons-extra-workspace.pages.dev/)
+- **Local demo**: Run `ng serve` and navigate to `http://localhost:4200`
+- **Icon explorer**: Navigate to `/collections/{prefix}` to explore any collection
 
-## 📚 Referencias
+## 📚 References
 
-- [Iconify Icon Sets](https://icon-sets.iconify.design/) - Explora todas las colecciones disponibles
-- [Iconify API](https://iconify.design/docs/api/) - Documentación de la API
-- [Angular Signals](https://angular.dev/guide/signals) - Más sobre signals en Angular
+- [Iconify Icon Sets](https://icon-sets.iconify.design/) - Explore all available collections
+- [Iconify API](https://iconify.design/docs/api/) - API documentation
+- [Angular Signals](https://angular.dev/guide/signals) - Learn more about Angular signals
 
-## 🤝 Contribuir
+## 🤝 Contributing
 
-Las contribuciones son bienvenidas. Por favor:
+Contributions are welcome. Please:
 
-1. Fork el repositorio
-2. Crea una feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit tus cambios (`git commit -m 'Add amazing feature'`)
-4. Push a la branch (`git push origin feature/amazing-feature`)
-5. Abre un Pull Request
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-## 📄 Licencia
+## 📄 License
 
-MIT License - ver el archivo [LICENSE](LICENSE) para detalles.
+MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 📦 Publicación
+## 📦 Publishing
 
-### Para desarrolladores
+### For developers
 
-Si quieres contribuir a la librería:
+If you want to contribute to the library:
 
 ```bash
-# Instalar dependencias (el workspace usa pnpm)
+# Install dependencies (the workspace uses pnpm)
 pnpm install
 
-# Construir la librería
+# Build the library
 pnpm run lib:build
 
-# Verificar el paquete sin publicar
+# Verify the package without publishing
 pnpm run lib:publish:dry
 
-# Publicar a npm
+# Publish to npm
 pnpm run lib:publish
 ```
 
-### Versionado
+### Versioning
 
-El versionado sigue la convención semántica con una estructura específica:
+Versioning follows semantic versioning with a specific structure:
 
 ```
 MAJOR.MINOR.PATCH
 ```
 
-- **MAJOR**: Siempre coincide con la versión de Angular compatible (ej: 22.x.x para Angular 22)
-- **MINOR**: Nuevas características o cambios importantes en la librería
-- **PATCH**: Correcciones de bugs y mejoras menores
+- **MAJOR**: Always matches the compatible Angular version (e.g., 22.x.x for Angular 22)
+- **MINOR**: New features or important changes in the library
+- **PATCH**: Bug fixes and minor improvements
 
 ```bash
-# Actualizar versión (ejemplo para Angular 22)
+# Update version (example for Angular 22)
 pnpm run lib:version:patch  # 22.0.0 -> 22.0.1
 pnpm run lib:version:minor  # 22.0.0 -> 22.1.0
-pnpm run lib:version:major  # 22.0.0 -> 23.0.0 (para nueva versión de Angular)
+pnpm run lib:version:major  # 22.0.0 -> 23.0.0 (for a new Angular version)
 ```
 
 ---
 
-**Creado con ❤️ por [MrNizzy](https://github.com/MrNizzy)**
+**Created with ❤️ by [MrNizzy](https://github.com/MrNizzy)**
