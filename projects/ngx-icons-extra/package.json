@@ -1,6 +1,6 @@
 {
   "name": "ngx-icons-extra",
-  "version": "22.0.0",
+  "version": "22.0.1",
   "scripts": {
     "build": "ng build ngx-icons-extra",
     "version:major": "pnpm version major --no-git-tag-version",
