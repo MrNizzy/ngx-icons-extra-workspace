@@ -54,9 +54,10 @@ export class NgxIcon {
         rotate: this.rotate(),
       };
 
-      const sub = this.iconify
-        .loadIcon(collection, icon, options)
-        .subscribe((svg) => this.svg.set(svg));
+      const sub = this.iconify.loadIcon(collection, icon, options).subscribe({
+        next: (svg) => this.svg.set(svg),
+        error: () => this.svg.set(null),
+      });
 
       onCleanup(() => sub.unsubscribe());
     });
