@@ -36,6 +36,7 @@ pnpm add ngx-icons-extra
 
 ```typescript
 import { provideHttpClient, withFetch } from '@angular/common/http';
+import { ApplicationConfig } from '@angular/core';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -102,8 +103,10 @@ export class ExampleComponent {}
 | `width`      | `string \| number`  | Icon width               | `"24"` or `24`                 |
 | `height`     | `string \| number`  | Icon height              | `"24"` or `24`                 |
 | `color`      | `string`            | Icon color               | `"#ff6b6b"`                    |
-| `rotate`     | `string`            | Rotation                 | `"90deg"`                      |
+| `rotate`     | `string \| number`  | Rotation (integers `-3..3` = quarter turns, other numbers/`deg` = degrees, `%` = percentage of turn) | `"90deg"`, `"25%"`, or `1` |
 | `flip`       | `string`            | Flip                     | `"horizontal"` or `"vertical"` |
+
+> `rotate` treats integer numeric or unitless values from `-3` to `3` as Iconify quarter-turns (`-3` = 90°, `-2` = 180°, `-1` = 270°/−90°, `0` = 0°, `1` = 90°, `2` = 180°, `3` = 270°), while numeric or unitless values outside that range (such as `45`, `90`, `180`, `270`) remain legacy degrees. Explicit degree strings such as `"90deg"` or `"45deg"` are always degrees (including arbitrary/fractional degrees), and percentage strings such as `"25%"` map 100% to a full turn. **Breaking change from 22.0.x (shipped in 22.1.0):** numeric or unitless `1`, `2`, and `3` previously meant `1°`, `2°`, and `3°`, but now mean `90°`, `180°`, and `270°`. If you intended `1°`, `2°`, or `3°`, use explicit degree strings such as `"1deg"`, `"2deg"`, or `"3deg"`.
 
 ### Practical examples
 
@@ -134,8 +137,8 @@ export class ExampleComponent {}
 For advanced configuration, you can inject `IconifyService`:
 
 ```typescript
-import { IconifyService } from 'ngx-icons-extra';
-import { Component } from '@angular/core';
+import { NgxIcon, IconifyService } from 'ngx-icons-extra';
+import { Component, inject } from '@angular/core';
 
 @Component({
   selector: 'app-example',
@@ -151,7 +154,7 @@ export class ExampleComponent {
       .loadIcon('mdi', 'home', {
         width: 32,
         height: 32,
-        color: '#primary',
+        color: '#ff6b6b',
       })
       .subscribe((svg) => {
         console.log('SVG loaded:', svg);
@@ -159,6 +162,26 @@ export class ExampleComponent {
   }
 }
 ```
+
+### Service options
+
+Service request options also include `box: true`, which draws an Iconify-compatible transparent rectangle matching the final `viewBox` (`fill="rgba(255, 255, 255, 0)"`, no stroke) for design tools that ignore `viewBox`. It is a transparent layout helper, not a visible border; use CSS or SVG styling if you want an outline.
+
+The `color` option applies the validated color to icon paint (`currentColor` attributes and styles), SMIL color animation values (`animate`, `animateColor`, and `set` targeting paint/color properties), and the root `<svg>` `color` attribute.
+
+### Server-side rendering (SSR)
+
+On the server, icon requests register with Angular's `PendingTasks` so SSR waits for an initial icon fetch to finish, while retries and `Retry-After` cooldowns are skipped. Failed server requests are surfaced immediately instead of stalling rendering or hydration. Browser requests do not register `PendingTasks` and still retry transient errors.
+
+Resolved icon data is handed to the client through Angular's `TransferState`. Persistence is coalesced once per batch response and the transferred payload is capped by serialized byte size, keeping hydrated icons reusable without unbounded HTML payloads.
+
+### Sanitization and CSS support
+
+Icon SVG bodies are sanitized before rendering. Scripts, event handlers, `foreignObject`, external URLs, and unsafe CSS are rejected or removed. Unsupported harmless SVG wrappers and attributes are stripped instead of failing the whole icon.
+
+Inline `<style>` blocks are scoped to the icon by resolving safe selectors and inlining declarations, so styles never leak into the host document. Supported selectors are tag names, IDs, classes, compound combinations of those, and descendant combinators (for example `path`, `#id`, `.cls path`). Universal, pseudo, attribute, sibling, and child combinators are not supported. Supported declarations cover paint, stroke, typography, masks, filters, and markers; layout-related declarations such as `display`, `visibility`, `transform`, and `pointer-events` are stripped from stylesheet rules.
+
+CSS keyframe and conditional at-rules such as `@keyframes`, `@media`, and `@import`, along with `animation` declarations, are intentionally stripped. Supported CSS animation elements inside the SVG body, such as `animate`, `animateColor`, `animateTransform`, `animateMotion`, `mpath`, and `set`, are preserved.
 
 ## 🎯 Best Practices
 
