@@ -62,15 +62,21 @@ export class IconPage implements OnInit {
   readonly background = signal('#ffffff');
   readonly showGrid = signal(true);
   readonly flip = signal<IconRequestOptions['flip'] | undefined>(undefined);
-  readonly rotate = signal<IconRequestOptions['rotate'] | undefined>(90);
+  readonly rotate = signal<IconRequestOptions['rotate'] | undefined>('90deg');
   readonly sizeSamples = [12, 16, 20, 24, 32, 48, 64];
   readonly flipSamples: IconRequestOptions['flip'][] = [
     'horizontal',
     'vertical',
     'horizontal,vertical',
   ];
-  readonly rotateSamples: IconRequestOptions['rotate'][] = [45, 90, 135];
-  readonly rotateOptions: IconRequestOptions['rotate'][] = [0, 45, 90, 135, 180];
+  readonly rotateSamples: IconRequestOptions['rotate'][] = ['45deg', '90deg', '135deg'];
+  readonly rotateOptions: IconRequestOptions['rotate'][] = [
+    '0deg',
+    '45deg',
+    '90deg',
+    '135deg',
+    '180deg',
+  ];
 
   readonly enableSize = signal(false);
   readonly enableColor = signal(false);

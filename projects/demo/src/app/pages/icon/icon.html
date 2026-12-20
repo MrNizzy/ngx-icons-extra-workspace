@@ -42,7 +42,7 @@
           <span>Rotación</span>
           <strong>
             @if (enableRotate()) {
-            {{ rotate() }}° } @else { Ninguna }
+            {{ rotate() }} } @else { Ninguna }
           </strong>
         </article>
       </div>
@@ -251,7 +251,7 @@
             <p class="control__label">Rotación</p>
             <span class="control__value">
               @if (enableRotate()) {
-              {{ rotate() }}° } @else { Ninguna }
+              {{ rotate() }} } @else { Ninguna }
             </span>
           </div>
           <div class="control__status">
@@ -273,7 +273,7 @@
             <mat-label>Rotación</mat-label>
             <mat-select [(ngModel)]="rotate" [disabled]="!enableRotate()">
               @for (option of rotateOptions; track option) {
-              <mat-option [value]="option">{{ option }}°</mat-option>
+              <mat-option [value]="option">{{ option }}</mat-option>
               }
             </mat-select>
           </mat-form-field>
@@ -349,7 +349,7 @@
             height="56px"
             [rotate]="sample"
           />
-          <span>{{ sample }}°</span>
+          <span>{{ sample }}</span>
         </div>
         }
       </div>
